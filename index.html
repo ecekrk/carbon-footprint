@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Karbon ayak izinizi hesaplayın, çevreye olan etkinizi öğrenin.">
+<meta name="theme-color" content="#2D7A4F">
+<link rel="manifest" href="manifest.json">
+<title>İzimiz — Karbon Ayak İzi Hesaplayıcı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     DESIGN TOKENS
+  ═══════════════════════════════════════════ */
+  :root {
+    --green-900: #1A3D2B;
+    --green-800: #2D5C3F;
+    --green-700: #2D7A4F;
+    --green-600: #3A9B63;
+    --green-500: #4CAF76;
+    --green-400: #72C795;
+    --green-300: #A8DDB8;
+    --green-200: #D4EFE0;
+    --green-100: #E8F5EE;
+    --green-50:  #F4FBF7;
+
+    --warm-white: #FAFCF9;
+    --text-dark: #1A2E22;
+    --text-mid: #3D5C47;
+    --text-muted: #7A9E87;
+    --text-light: #B2CCBA;
+
+    --orange: #E8813A;
+    --yellow: #F5C842;
+    --red-soft: #E05C5C;
+
+    --shadow-sm: 0 1px 4px rgba(45,122,79,.08);
+    --shadow-md: 0 4px 16px rgba(45,122,79,.12);
+    --shadow-lg: 0 12px 40px rgba(45,122,79,.16);
+
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 36px;
+
+    --font-heading: 'Nunito', sans-serif;
+    --font-body: 'Nunito', sans-serif;
+    --font-serif: 'Lora', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--warm-white);
+    color: var(--text-dark);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ═══════════════════════════════════════════
+     HEADER / NAV
+  ═══════════════════════════════════════════ */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(250,252,249,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(45,122,79,.08);
+    transition: box-shadow .3s;
+  }
+  .site-header.scrolled { box-shadow: var(--shadow-md); }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-leaf {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--green-500), var(--green-700));
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-leaf::after {
+    content: '';
+    width: 10px; height: 16px;
+    background: rgba(255,255,255,.4);
+    border-radius: 50%;
+    transform: rotate(45deg) translateX(-2px);
+  }
+  .logo-text {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 1.2rem;
+    color: var(--green-700);
+    letter-spacing: -.3px;
+  }
+  .logo-text span {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: .85rem;
+    display: block;
+    line-height: 1;
+  }
+
+  .institution-logo-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border: 1.5px dashed var(--green-300);
+    border-radius: var(--radius-sm);
+    font-size: .75rem;
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  /* ═══════════════════════════════════════════
+     HERO SECTION
+  ═══════════════════════════════════════════ */
+  #hero {
+    min-height: 100vh;
+    padding-top: 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-left: 40px;
+    padding-right: 40px;
+    padding-bottom: 60px;
+  }
+
+  /* ── LEFT: Info Panel ── */
+  .info-panel {
+    padding: 60px 48px 40px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .info-panel-label {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green-500);
+    margin-bottom: 16px;
+  }
+
+  .info-panel-title {
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    line-height: 1.3;
+    margin-bottom: 28px;
+  }
+
+  .info-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .info-tab {
+    padding: 7px 16px;
+    border-radius: 99px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    background: var(--green-100);
+    color: var(--text-mid);
+  }
+  .info-tab.active {
+    background: var(--green-700);
+    color: #fff;
+  }
+  .info-tab:hover:not(.active) {
+    background: var(--green-200);
+  }
+
+  .info-cards-container { position: relative; min-height: 240px; }
+
+  .info-card {
+    display: none;
+    animation: fadeSlideIn .4s ease;
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 24px;
+    border: 1px solid var(--green-100);
+    box-shadow: var(--shadow-sm);
+  }
+  .info-card.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .info-card-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+  .info-card h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--green-700);
+    margin-bottom: 8px;
+  }
+  .info-card p {
+    font-size: .88rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  .example-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .pill {
+    padding: 4px 12px;
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: 99px;
+    font-size: .78rem;
+    color: var(--text-mid);
+    font-weight: 600;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .impact-item {
+    padding: 10px 12px;
+    background: var(--green-50);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--green-400);
+  }
+  .impact-item .impact-label {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .impact-item .impact-val {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+
+  /* ── RIGHT: Entry Panel ── */
+  .entry-panel {
+    padding: 60px 0 40px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 1px solid var(--green-100);
+  }
+
+  .entry-eyebrow {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green-400);
+    margin-bottom: 14px;
+  }
+
+  .entry-title {
+    font-family: var(--font-heading);
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+  }
+  .entry-title em {
+    font-style: normal;
+    color: var(--green-600);
+  }
+
+  .entry-desc {
+    font-size: .95rem;
+    color: var(--text-mid);
+    margin-bottom: 36px;
+    max-width: 380px;
+  }
+
+  .mode-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .mode-card {
+    padding: 22px 18px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--green-200);
+    cursor: pointer;
+    transition: all .25s;
+    background: #fff;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--green-50), transparent);
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .mode-card:hover { border-color: var(--green-400); box-shadow: var(--shadow-md); }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-card.selected {
+    border-color: var(--green-600);
+    background: var(--green-50);
+    box-shadow: var(--shadow-md), inset 0 0 0 1px var(--green-400);
+  }
+  .mode-card.selected::before { opacity: 1; }
+
+  .mode-card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .mode-card-title {
+    font-weight: 800;
+    font-size: .95rem;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .mode-card-desc {
+    font-size: .78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .mode-check {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--green-600);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: .7rem;
+  }
+  .mode-card.selected .mode-check { display: flex; }
+
+  .btn-start {
+    width: 100%;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, var(--green-600), var(--green-700));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .25s;
+    box-shadow: 0 4px 16px rgba(45,122,79,.3);
+    position: relative;
+    overflow: hidden;
+    letter-spacing: .3px;
+  }
+  .btn-start::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent);
+    transition: left .5s;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(45,122,79,.35); }
+  .btn-start:hover::after { left: 100%; }
+  .btn-start:active { transform: translateY(0); }
+  .btn-start:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* ═══════════════════════════════════════════
+     SECTION TRANSITIONS
+  ═══════════════════════════════════════════ */
+  .section-wrap {
+    display: none;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .5s ease, transform .5s ease;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+  }
+  .section-wrap.visible {
+    display: block;
+  }
+  .section-wrap.animated {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ═══════════════════════════════════════════
+     CALCULATOR
+  ═══════════════════════════════════════════ */
+  .calc-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .calc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    background: var(--green-100);
+    border-radius: 99px;
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--green-700);
+    margin-bottom: 16px;
+    letter-spacing: .5px;
+  }
+  .calc-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+  .calc-subtitle {
+    font-size: .95rem;
+    color: var(--text-mid);
+  }
+
+  /* Progress Bar */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 6px;
+    background: var(--green-100);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-500), var(--green-700));
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  /* ── EDUCATION MODE QUESTIONS ── */
+  .edu-question {
+    background: #fff;
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s;
+  }
+  .edu-question:hover { box-shadow: var(--shadow-md); }
+
+  .edu-q-label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green-400);
+    margin-bottom: 6px;
+  }
+  .edu-q-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .edu-q-icon { font-size: 1.4rem; }
+
+  .edu-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .edu-option {
+    padding: 14px 10px;
+    border: 2px solid var(--green-100);
+    border-radius: var(--radius-md);
+    background: var(--green-50);
+    cursor: pointer;
+    text-align: center;
+    transition: all .2s;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--text-mid);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .edu-option-emoji { font-size: 1.6rem; }
+  .edu-option:hover { border-color: var(--green-400); background: var(--green-100); transform: translateY(-2px); }
+  .edu-option.selected {
+    border-color: var(--green-600);
+    background: var(--green-700);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── STANDARD MODE FORM ── */
+  .std-category {
+    background: #fff;
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .std-cat-header {
+    padding: 20px 28px;
+    background: var(--green-50);
+    border-bottom: 1px solid var(--green-100);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .std-cat-icon { font-size: 1.6rem; }
+  .std-cat-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    flex: 1;
+  }
+  .std-cat-toggle {
+    font-size: .8rem;
+    color: var(--text-muted);
+    transition: transform .2s;
+  }
+  .std-cat-header.open .std-cat-toggle { transform: rotate(180deg); }
+
+  .std-cat-body {
+    padding: 24px 28px;
+    display: none;
+  }
+  .std-cat-body.open { display: block; }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+  }
+  .form-select, .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--green-200);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: .9rem;
+    color: var(--text-dark);
+    background: var(--warm-white);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+  }
+  .form-select:focus, .form-input:focus {
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(76,175,118,.15);
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    font-size: .85rem;
+  }
+
+  .form-hint {
+    font-size: .76rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+
+  /* ── CALC ACTIONS ── */
+  .calc-actions {
+    text-align: center;
+    margin-top: 36px;
+  }
+  .btn-calculate {
+    padding: 18px 56px;
+    background: linear-gradient(135deg, var(--green-600), var(--green-800));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all .25s;
+    box-shadow: 0 8px 28px rgba(45,122,79,.3);
+    letter-spacing: .3px;
+  }
+  .btn-calculate:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(45,122,79,.38); }
+  .btn-calculate:active { transform: translateY(-1px); }
+
+  /* ═══════════════════════════════════════════
+     RESULTS SECTION
+  ═══════════════════════════════════════════ */
+  /* Education Result */
+  .edu-result-hero {
+    text-align: center;
+    padding: 48px 24px;
+    background: linear-gradient(160deg, var(--green-50) 0%, #fff 60%);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--green-100);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .edu-result-hero::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(76,175,118,.08), transparent 70%);
+    top: -80px; right: -80px;
+  }
+
+  .result-label-badge {
+    display: inline-block;
+    font-size: 1.15rem;
+    font-weight: 900;
+    padding: 14px 40px;
+    border-radius: 99px;
+    margin-bottom: 20px;
+    letter-spacing: .5px;
+    position: relative;
+    z-index: 1;
+  }
+  .label-low { background: var(--green-100); color: var(--green-700); }
+  .label-mid { background: #FFF3CC; color: #7A5A00; }
+  .label-high { background: #FFEBEB; color: #8B2020; }
+
+  .result-approx {
+    font-size: .85rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .result-ton-big {
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--green-700);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .result-unit {
+    font-size: .9rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .result-desc {
+    margin-top: 16px;
+    font-size: .95rem;
+    color: var(--text-mid);
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Standard Result */
+  .std-result-total {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 36px;
+    background: linear-gradient(135deg, var(--green-700), var(--green-900));
+    color: #fff;
+    border-radius: var(--radius-xl);
+    margin-bottom: 28px;
+  }
+  .total-icon { font-size: 3rem; }
+  .total-label { font-size: .85rem; opacity: .8; margin-bottom: 4px; }
+  .total-value {
+    font-size: 3.2rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .total-unit { font-size: .9rem; opacity: .75; }
+
+  /* Chart */
+  .chart-section {
+    background: #fff;
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chart-title {
+    font-size: .9rem;
+    font-weight: 800;
+    color: var(--text-mid);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: .75rem;
+  }
+  .bar-chart { width: 100%; }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .bar-name {
+    width: 80px;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--green-50);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding-right: 10px;
+    justify-content: flex-end;
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+    min-width: 0;
+  }
+  .bar-0 { background: linear-gradient(90deg, #5BC4E8, #3A9FC8); }
+  .bar-1 { background: linear-gradient(90deg, #E89A4A, #C97828); }
+  .bar-2 { background: linear-gradient(90deg, #72C795, #3A9B63); }
+  .bar-3 { background: linear-gradient(90deg, #C07AB8, #945A8A); }
+
+  /* Tree */
+  .tree-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    background: #fff;
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .tree-icon-col { flex-shrink: 0; min-width: 48px; }
+  .tree-icons-row {
+    font-size: 1.5rem;
+    line-height: 1.4;
+    letter-spacing: 2px;
+    word-break: break-all;
+    max-width: 160px;
+  }
+  .tree-icon { font-size: 2.8rem; flex-shrink: 0; }
+  .tree-text h4 {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .tree-text p {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .tree-text p span {
+    color: var(--green-600);
+    font-size: 1.3rem;
+  }
+  .tree-sub {
+    font-size: .82rem !important;
+    font-weight: 500 !important;
+    color: var(--text-muted) !important;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* Suggestions */
+  .suggestions-section {
+    background: #fff;
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+  }
+  .suggestions-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .suggestion-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--green-50);
+  }
+  .suggestion-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .suggestion-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--green-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .suggestion-text {
+    font-size: .88rem;
+    color: var(--text-mid);
+    line-height: 1.55;
+    padding-top: 5px;
+  }
+  .suggestion-text strong {
+    color: var(--text-dark);
+    font-weight: 700;
+  }
+
+  /* Retry */
+  .retry-center {
+    text-align: center;
+    margin-top: 32px;
+  }
+  .btn-retry {
+    padding: 14px 40px;
+    border: 2px solid var(--green-600);
+    background: transparent;
+    color: var(--green-700);
+    border-radius: var(--radius-md);
+    font-family: var(--font-heading);
+    font-size: .95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .2px;
+  }
+  .btn-retry:hover {
+    background: var(--green-700);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ═══════════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════════ */
+  footer {
+    background: var(--green-900);
+    color: rgba(255,255,255,.7);
+    padding: 48px 40px 32px;
+    margin-top: 40px;
+  }
+  .footer-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 36px;
+  }
+  .footer-brand .logo-text { color: rgba(255,255,255,.9); }
+  .footer-brand .logo-text span { color: rgba(255,255,255,.5); }
+  .footer-desc {
+    font-size: .83rem;
+    line-height: 1.7;
+    margin-top: 14px;
+    color: rgba(255,255,255,.5);
+  }
+  .footer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: rgba(76,175,118,.15);
+    border: 1px solid rgba(76,175,118,.25);
+    border-radius: 99px;
+    font-size: .73rem;
+    color: var(--green-400);
+    font-weight: 600;
+    margin-top: 12px;
+  }
+  .footer-col h5 {
+    font-size: .72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(255,255,255,.4);
+    margin-bottom: 14px;
+  }
+  .footer-col p, .footer-col li {
+    font-size: .82rem;
+    line-height: 1.7;
+    color: rgba(255,255,255,.5);
+    list-style: none;
+    margin-bottom: 4px;
+  }
+  .footer-col a { color: var(--green-400); text-decoration: none; }
+  .footer-institution {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border: 1.5px dashed rgba(255,255,255,.15);
+    border-radius: var(--radius-sm);
+    font-size: .75rem;
+    color: rgba(255,255,255,.3);
+    margin-top: 12px;
+  }
+  .footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .75rem;
+    color: rgba(255,255,255,.3);
+  }
+
+  /* ═══════════════════════════════════════════
+     DECORATION
+  ═══════════════════════════════════════════ */
+  .hero-bg {
+    position: fixed;
+    top: 0; right: 0;
+    width: 50vw; height: 100vh;
+    background: radial-gradient(ellipse 60% 60% at 80% 30%, rgba(76,175,118,.06), transparent 70%),
+                radial-gradient(ellipse 40% 40% at 60% 80%, rgba(45,122,79,.04), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════════════════ */
+  @media (max-width: 900px) {
+    #hero {
+      grid-template-columns: 1fr;
+      padding: 20px;
+      padding-top: 90px;
+    }
+    .info-panel { padding: 20px 0 0; }
+    .entry-panel { padding: 30px 0 20px; border-left: none; border-top: 1px solid var(--green-100); }
+    .section-wrap { padding: 20px 20px 60px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+    .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    .site-header { padding: 12px 20px; }
+    .entry-title { font-size: 2rem; }
+    .mode-selector { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    .mode-selector { grid-template-columns: 1fr; }
+    .edu-options { grid-template-columns: repeat(2, 1fr); }
+    .std-result-total { flex-direction: column; text-align: center; }
+    .bar-name { width: 60px; font-size: .75rem; }
+  }
+
+  /* ── LEAF PARTICLES ─────────────────────────── */
+  .leaf {
+    position: fixed;
+    top: -60px;
+    pointer-events: none;
+    z-index: 1;
+    font-size: 1.1rem;
+    opacity: 0;
+    will-change: transform;
+    animation: leafFall linear infinite;
+  }
+  @keyframes leafFall {
+    0%   { opacity: 0; transform: translateY(0) rotate(0deg) translateX(0px); }
+    5%   { opacity: .65; }
+    50%  { opacity: .45; transform: translateY(52vh) rotate(200deg) translateX(40px); }
+    95%  { opacity: .2; }
+    100% { opacity: 0;  transform: translateY(108vh) rotate(380deg) translateX(-20px); }
+  }
+
+  /* ── TREE WOBBLE ─────────────────────────────── */
+  .tree-emoji {
+    display: inline-block;
+    cursor: default;
+    transform-origin: bottom center;
+  }
+  .tree-emoji:hover { animation: treeWobble .55s ease; }
+  @keyframes treeWobble {
+    0%  { transform: rotate(0deg); }
+    20% { transform: rotate(-16deg) scale(1.1); }
+    40% { transform: rotate(13deg); }
+    60% { transform: rotate(-9deg); }
+    80% { transform: rotate(5deg); }
+    100%{ transform: rotate(0deg); }
+  }
+
+  /* ── FLIP CARD CAROUSEL ──────────────────────── */
+  .flipcard-carousel { position: relative; margin-top: 4px; }
+  .flipcard-track {
+    overflow: hidden;
+    position: relative;
+    height: 218px;
+    border-radius: var(--radius-md);
+  }
+  .flipcard-slide {
+    position: absolute;
+    width: 100%; top: 0; left: 0;
+    transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .3s;
+  }
+  .flipcard-slide.fc-prev  { transform: translateX(-108%); opacity: 0; pointer-events: none; }
+  .flipcard-slide.fc-active{ transform: translateX(0);     opacity: 1; }
+  .flipcard-slide.fc-next  { transform: translateX(108%);  opacity: 0; pointer-events: none; }
+
+  .flipcard {
+    perspective: 1100px;
+    height: 218px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .flipcard-inner {
+    position: relative;
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.4,0,.2,1);
+  }
+  .flipcard.flipped .flipcard-inner { transform: rotateY(180deg); }
+  .flipcard-front, .flipcard-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .flipcard-front {
+    background: #fff;
+    border: 1.5px solid var(--green-100);
+    box-shadow: var(--shadow-sm);
+    justify-content: center;
+  }
+  .flipcard-back {
+    background: linear-gradient(140deg, var(--green-700), var(--green-900));
+    color: #fff;
+    transform: rotateY(180deg);
+    justify-content: center;
+  }
+  .flip-icon  { font-size: 1.9rem; margin-bottom: 10px; }
+  .flip-q     { font-size: 1rem; font-weight: 800; color: var(--text-dark); margin-bottom: 8px; }
+  .flip-hint  { font-size: .73rem; font-weight: 700; color: var(--green-400); letter-spacing: .5px; margin-top: auto; }
+  .flip-ans   { font-size: 1.55rem; font-weight: 900; color: #fff; margin-bottom: 8px; }
+  .flip-body  { font-size: .85rem; color: rgba(255,255,255,.85); line-height: 1.6; }
+  .flip-back-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+  .flipcard-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .fc-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--green-200);
+    background: #fff;
+    color: var(--green-600);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    line-height: 1;
+    padding: 0;
+  }
+  .fc-btn:hover { background: var(--green-700); color: #fff; border-color: var(--green-700); }
+  .fc-dots { display: flex; gap: 7px; }
+  .fc-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green-200);
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  .fc-dot.active { background: var(--green-600); transform: scale(1.25); }
+
+  /* ── LIVE CARBON COUNTER ─────────────────────── */
+  .live-counter {
+    position: sticky;
+    top: 72px;
+    z-index: 50;
+    margin: 0 0 28px;
+    padding: 12px 22px;
+    background: rgba(250,252,249,.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--green-100);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lc-label {
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .lc-bar-wrap { flex: 1; height: 5px; background: var(--green-100); border-radius: 99px; overflow: hidden; }
+  .lc-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--green-400), var(--green-600));
+    transition: width .5s ease, background .5s;
+    width: 0%;
+  }
+  .lc-value-wrap { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+  .lc-value {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: var(--green-700);
+    line-height: 1;
+    transition: color .4s;
+  }
+  .lc-unit { font-size: .65rem; color: var(--text-muted); font-weight: 600; }
+
+  /* ── SUGGESTION HOVER TOOLTIP ────────────────── */
+  .suggestion-item { position: relative; }
+  .sug-tooltip {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    background: var(--green-800);
+    color: #fff;
+    font-size: .73rem;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(5px);
+    transition: opacity .22s, transform .22s;
+    z-index: 20;
+  }
+  .sug-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%; right: 14px;
+    border: 5px solid transparent;
+    border-top-color: var(--green-800);
+  }
+  .suggestion-item:hover .sug-tooltip { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="hero-bg"></div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="site-header" id="siteHeader">
+  <div class="logo-area">
+    <div class="logo-leaf"></div>
+    <div class="logo-text">
+      İzimiz
+      <span>Karbon Ayak İzi Hesaplayıcı</span>
+    </div>
+  </div>
+  <div class="institution-logo-placeholder">
+    🏛 Kurum Logosu
+  </div>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+
+  <!-- LEFT: Info Panel -->
+  <div class="info-panel">
+    <p class="info-panel-label">📚 Bilgi Köşesi</p>
+    <h2 class="info-panel-title">Karbon ayak izimiz<br>neden bu kadar önemli?</h2>
+
+    <div class="flipcard-carousel" id="flipCarousel">
+      <div class="flipcard-track" id="flipTrack"
+           onmousedown="fcDragStart(event)"
+           ontouchstart="fcDragStart(event)">
+
+        <div class="flipcard-slide fc-active">
+          <div class="flipcard" onclick="flipCard(this)">
+            <div class="flipcard-inner">
+              <div class="flipcard-front">
+                <div class="flip-icon">🌍</div>
+                <div class="flip-q">Karbon ayak izi nedir?</div>
+                <p style="font-size:.83rem;color:var(--text-mid)">Günlük her aktivitenin bir etkisi var — ama tam olarak ne?</p>
+                <div class="flip-hint">👆 Kartı tıkla ve öğren!</div>
+              </div>
+              <div class="flipcard-back">
+                <div class="flip-back-icon">💡</div>
+                <div class="flip-ans">Her izin bir izi var</div>
+                <p class="flip-body">Elektrik kullanmak, yemek yemek, araba binmek — hepsi atmosfere CO₂ salıyor. Bu izlerin toplamı senin karbon ayak izin!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flipcard-slide fc-next">
+          <div class="flipcard" onclick="flipCard(this)">
+            <div class="flipcard-inner">
+              <div class="flipcard-front">
+                <div class="flip-icon">🍔</div>
+                <div class="flip-q">Bir hamburger kaç kg CO₂?</div>
+                <p style="font-size:.83rem;color:var(--text-mid)">Sence ne kadar? Tahmin et, sonra kartı çevir!</p>
+                <div class="flip-hint">👆 Cevabı görmek için tıkla</div>
+              </div>
+              <div class="flipcard-back">
+                <div class="flip-back-icon">📊</div>
+                <div class="flip-ans">~2,5 kg CO₂!</div>
+                <p class="flip-body">Tek bir hamburger 2,5 kg CO₂e. Türkiye–Almanya uçuşu ise ~500 kg. Beslenme büyük fark yaratıyor!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flipcard-slide fc-next">
+          <div class="flipcard" onclick="flipCard(this)">
+            <div class="flipcard-inner">
+              <div class="flipcard-front">
+                <div class="flip-icon">🚗</div>
+                <div class="flip-q">Arabayla 10 km gitmek ne kadar kirletiyor?</div>
+                <p style="font-size:.83rem;color:var(--text-mid)">Bisikletle aynı yolu gidersen ne olur?</p>
+                <div class="flip-hint">👆 Karşılaştırmayı gör!</div>
+              </div>
+              <div class="flipcard-back">
+                <div class="flip-back-icon">🚲</div>
+                <div class="flip-ans">Araba: ~2 kg · Bisiklet: 0 kg</div>
+                <p class="flip-body">10 km araba yolculuğu ≈ 2 kg CO₂. Aynı yolu bisikletle ya da yürüyerek gidersen: tam sıfır! Küçük tercihler büyük fark yaratır.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flipcard-slide fc-next">
+          <div class="flipcard" onclick="flipCard(this)">
+            <div class="flipcard-inner">
+              <div class="flipcard-front">
+                <div class="flip-icon">💡</div>
+                <div class="flip-q">Işıkları açık bırakmak ne kadar etkiler?</div>
+                <p style="font-size:.83rem;color:var(--text-mid)">Düşündüğünden fazla olabilir!</p>
+                <div class="flip-hint">👆 Sürpriz cevap için tıkla</div>
+              </div>
+              <div class="flipcard-back">
+                <div class="flip-back-icon">🔌</div>
+                <div class="flip-ans">Yılda +15 kg CO₂!</div>
+                <p class="flip-body">Bir lambayı her gece açık bırakmak yılda ~15 kg ekstra CO₂ demek. Tüm evin için bu rakam çok daha büyük olabilir!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /flipcard-track -->
+
+      <div class="flipcard-nav">
+        <button class="fc-btn" onclick="fcMove(-1)" aria-label="Önceki">&#8249;</button>
+        <div class="fc-dots" id="fcDots"></div>
+        <button class="fc-btn" onclick="fcMove(1)" aria-label="Sonraki">&#8250;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Entry Panel -->
+  <div class="entry-panel">
+    <p class="entry-eyebrow">🌱 Hesaplama Aracı</p>
+    <h1 class="entry-title">Karbon izin<br>ne kadar <em>büyük?</em></h1>
+    <p class="entry-desc">Birkaç soruyu yanıtlayarak karbon ayak izini öğren, iklime katkını gör ve azaltım önerileri al.</p>
+
+    <div class="mode-selector" role="radiogroup" aria-label="Mod seçimi">
+      <div class="mode-card" id="modeEdu" onclick="selectMode('edu')" role="radio" tabindex="0">
+        <span class="mode-check">✓</span>
+        <span class="mode-card-icon">🎒</span>
+        <div class="mode-card-title">Eğitim Modu</div>
+        <div class="mode-card-desc">Öğrenciler ve çocuklar için — kısa, eğlenceli ve kolay</div>
+      </div>
+      <div class="mode-card" id="modeStd" onclick="selectMode('std')" role="radio" tabindex="0">
+        <span class="mode-check">✓</span>
+        <span class="mode-card-icon">📋</span>
+        <div class="mode-card-title">Standart Mod</div>
+        <div class="mode-card-desc">Yetişkinler için — kategori bazlı detaylı hesaplama</div>
+      </div>
+    </div>
+
+    <button class="btn-start" id="btnStart" onclick="startCalculator()" disabled>
+      Hesaplamaya Başla →
+    </button>
+  </div>
+</section>
+
+<!-- ═══ EDUCATION CALCULATOR ═══ -->
+<div class="section-wrap" id="eduCalcSection">
+  <div class="calc-header">
+    <div class="calc-badge">🎒 Eğitim Modu</div>
+    <h2 class="calc-title">Hadi Bakalım! 🌱</h2>
+    <p class="calc-subtitle">Aşağıdaki soruları yanıtla, karbon izini birlikte hesaplayalım.</p>
+  </div>
+
+  <!-- Canlı karbon sayacı — her cevapla güncellenir -->
+  <div class="live-counter" id="liveCounter">
+    <div class="lc-label">Şu anki tahminin</div>
+    <div class="lc-bar-wrap"><div class="lc-bar-fill" id="lcBarFill"></div></div>
+    <div class="lc-value-wrap">
+      <div class="lc-value" id="lcValue">0</div>
+      <div class="lc-unit">kg CO₂e/yıl</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="eduProgressLabel">İlerleme</span>
+      <span id="eduProgressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="eduProgressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="edu-question">
+    <div class="edu-q-label">Soru 1 / 6</div>
+    <div class="edu-q-text"><span class="edu-q-icon">🚌</span> Okula ya da gezilere nasıl gidiyorsun?</div>
+    <div class="edu-options">
+      <div class="edu-option" onclick="setEduAnswer(1, 'walk', this)">
+        <span class="edu-option-emoji">🚶</span> Yürüyerek
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(1, 'bike', this)">
+        <span class="edu-option-emoji">🚲</span> Bisikletle
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(1, 'bus', this)">
+        <span class="edu-option-emoji">🚌</span> Otobüsle
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(1, 'car', this)">
+        <span class="edu-option-emoji">🚗</span> Arabayla
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="edu-question">
+    <div class="edu-q-label">Soru 2 / 6</div>
+    <div class="edu-q-text"><span class="edu-q-icon">📺</span> Evinizde elektrikli cihazlar ne kadar kullanılıyor?</div>
+    <div class="edu-options">
+      <div class="edu-option" onclick="setEduAnswer(2, 'low', this)">
+        <span class="edu-option-emoji">😌</span> Az kullanıyoruz
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(2, 'mid', this)">
+        <span class="edu-option-emoji">😐</span> Orta düzeyde
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(2, 'high', this)">
+        <span class="edu-option-emoji">😬</span> Çok kullanıyoruz
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="edu-question">
+    <div class="edu-q-label">Soru 3 / 6</div>
+    <div class="edu-q-text"><span class="edu-q-icon">🥩</span> Haftada kaç gün etli yemek yiyorsunuz?</div>
+    <div class="edu-options">
+      <div class="edu-option" onclick="setEduAnswer(3, 'none', this)">
+        <span class="edu-option-emoji">🥗</span> Hiç / nadiren
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(3, 'few', this)">
+        <span class="edu-option-emoji">🍛</span> 1–2 gün
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(3, 'often', this)">
+        <span class="edu-option-emoji">🥘</span> 3–5 gün
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(3, 'daily', this)">
+        <span class="edu-option-emoji">🍖</span> Her gün
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="edu-question">
+    <div class="edu-q-label">Soru 4 / 6</div>
+    <div class="edu-q-text"><span class="edu-q-icon">💡</span> Işıkları veya cihazları gereksiz yerde açık bırakıyor musunuz?</div>
+    <div class="edu-options">
+      <div class="edu-option" onclick="setEduAnswer(4, 'never', this)">
+        <span class="edu-option-emoji">✅</span> Hiç bırakmayız
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(4, 'sometimes', this)">
+        <span class="edu-option-emoji">🤔</span> Bazen
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(4, 'often', this)">
+        <span class="edu-option-emoji">😅</span> Sık sık
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="edu-question">
+    <div class="edu-q-label">Soru 5 / 6</div>
+    <div class="edu-q-text"><span class="edu-q-icon">♻️</span> Evde geri dönüşüm yapıyor musunuz?</div>
+    <div class="edu-options">
+      <div class="edu-option" onclick="setEduAnswer(5, 'yes', this)">
+        <span class="edu-option-emoji">♻️</span> Evet, hep yapıyoruz
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(5, 'sometimes', this)">
+        <span class="edu-option-emoji">🤏</span> Bazen yapıyoruz
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(5, 'no', this)">
+        <span class="edu-option-emoji">🗑</span> Pek yapmıyoruz
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="edu-question">
+    <div class="edu-q-label">Soru 6 / 6</div>
+    <div class="edu-q-text"><span class="edu-q-icon">💧</span> Su kullanırken dikkatli davranıyor musunuz?</div>
+    <div class="edu-options">
+      <div class="edu-option" onclick="setEduAnswer(6, 'yes', this)">
+        <span class="edu-option-emoji">💧</span> Evet, dikkat ederiz
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(6, 'sometimes', this)">
+        <span class="edu-option-emoji">🚿</span> Bazen
+      </div>
+      <div class="edu-option" onclick="setEduAnswer(6, 'no', this)">
+        <span class="edu-option-emoji">🌊</span> Pek dikkat etmeyiz
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-actions">
+    <button class="btn-calculate" onclick="calculateEdu()">🌿 Hesapla!</button>
+  </div>
+</div>
+
+<!-- ═══ STANDARD CALCULATOR ═══ -->
+<div class="section-wrap" id="stdCalcSection">
+  <div class="calc-header">
+    <div class="calc-badge">📋 Standart Mod</div>
+    <h2 class="calc-title">Karbon Hesaplayıcı</h2>
+    <p class="calc-subtitle">Kategorileri doldurun, yıllık karbon ayak izinizi hesaplayalım.</p>
+  </div>
+
+  <!-- Electricity -->
+  <div class="std-category">
+    <div class="std-cat-header open" onclick="toggleCat(this)">
+      <span class="std-cat-icon">⚡</span>
+      <span class="std-cat-name">Elektrik Kullanımı</span>
+      <span class="std-cat-toggle">▾</span>
+    </div>
+    <div class="std-cat-body open">
+      <div class="form-group">
+        <label class="form-label">Aylık elektrik tüketiminizi biliyor musunuz?</label>
+        <div class="select-wrap">
+          <select class="form-select" id="elecKnow" onchange="toggleElecInput()">
+            <option value="no">Bilmiyorum — tahmini seçeyim</option>
+            <option value="yes">Evet, kWh olarak gireceğim</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="elecKwhGroup" style="display:none">
+        <label class="form-label">Aylık elektrik tüketimi (kWh)</label>
+        <input class="form-input" type="number" id="elecKwh" placeholder="Örn: 250" min="0" max="5000">
+        <div class="form-hint">Faturanızdaki kWh değerini girebilirsiniz.</div>
+      </div>
+      <div class="form-group" id="elecEstGroup">
+        <label class="form-label">Tahmini kullanım seviyesi</label>
+        <div class="select-wrap">
+          <select class="form-select" id="elecEst">
+            <option value="very_low">Çok az — küçük ev, tasarruflu (50-100 kWh)</option>
+            <option value="low">Az — orta büyüklük, dikkatli (100-200 kWh)</option>
+            <option value="mid" selected>Orta — tipik hane (200-350 kWh)</option>
+            <option value="high">Fazla — büyük ev ya da çok cihaz (350-600 kWh)</option>
+            <option value="very_high">Çok fazla — klima/ısıtma yoğun (600+ kWh)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Evde kaç kişi yaşıyor?</label>
+        <div class="select-wrap">
+          <select class="form-select" id="household">
+            <option value="1">1 kişi</option>
+            <option value="2">2 kişi</option>
+            <option value="3" selected>3 kişi</option>
+            <option value="4">4 kişi</option>
+            <option value="5">5 veya daha fazla</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transport -->
+  <div class="std-category">
+    <div class="std-cat-header open" onclick="toggleCat(this)">
+      <span class="std-cat-icon">🚗</span>
+      <span class="std-cat-name">Ulaşım</span>
+      <span class="std-cat-toggle">▾</span>
+    </div>
+    <div class="std-cat-body open">
+      <div class="form-group">
+        <label class="form-label">Haftalık özel araç kullanımı</label>
+        <div class="select-wrap">
+          <select class="form-select" id="carUse">
+            <option value="0">Araç kullanmıyorum</option>
+            <option value="50">Az — haftada 1-2 kez, kısa mesafe (~50 km)</option>
+            <option value="150" selected>Orta — her gün kısa yolculuk (~150 km)</option>
+            <option value="300">Fazla — her gün uzun yolculuk (~300 km)</option>
+            <option value="500">Çok fazla — 500+ km/hafta</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Toplu taşıma kullanımı</label>
+        <div class="select-wrap">
+          <select class="form-select" id="publicTransport">
+            <option value="never">Hiç kullanmıyorum</option>
+            <option value="sometimes">Bazen (haftada 1-2 gün)</option>
+            <option value="often" selected>Sık (haftada 3-5 gün)</option>
+            <option value="always">Her gün, temel ulaşım aracım</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Yürüyüş / bisiklet kullanımı</label>
+        <div class="select-wrap">
+          <select class="form-select" id="activeTravel">
+            <option value="never">Yok</option>
+            <option value="sometimes">Bazen</option>
+            <option value="often" selected>Sık kullanıyorum</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Food -->
+  <div class="std-category">
+    <div class="std-cat-header open" onclick="toggleCat(this)">
+      <span class="std-cat-icon">🥗</span>
+      <span class="std-cat-name">Beslenme</span>
+      <span class="std-cat-toggle">▾</span>
+    </div>
+    <div class="std-cat-body open">
+      <div class="form-group">
+        <label class="form-label">Haftalık et tüketim sıklığı</label>
+        <div class="select-wrap">
+          <select class="form-select" id="meatFreq">
+            <option value="vegan">Et/süt ürünü tüketmiyorum (vegan)</option>
+            <option value="vegetarian">Et yemiyorum ama süt/yumurta tüketiyorum</option>
+            <option value="low">Haftada 1-2 gün et yiyorum</option>
+            <option value="mid" selected>Haftada 3-5 gün et yiyorum</option>
+            <option value="high">Her gün et yiyorum</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hayvansal ürün yoğunluğu</label>
+        <div class="select-wrap">
+          <select class="form-select" id="dairyUse">
+            <option value="low">Düşük — az süt, peynir, yumurta</option>
+            <option value="mid" selected>Orta — standart tüketim</option>
+            <option value="high">Yüksek — bol süt ürünleri</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waste -->
+  <div class="std-category">
+    <div class="std-cat-header open" onclick="toggleCat(this)">
+      <span class="std-cat-icon">♻️</span>
+      <span class="std-cat-name">Atık ve Yaşam Alışkanlıkları</span>
+      <span class="std-cat-toggle">▾</span>
+    </div>
+    <div class="std-cat-body open">
+      <div class="form-group">
+        <label class="form-label">Geri dönüşüm alışkanlığı</label>
+        <div class="select-wrap">
+          <select class="form-select" id="recycling">
+            <option value="always">Her zaman — kağıt, cam, plastik ayırıyorum</option>
+            <option value="sometimes" selected>Bazen yapıyorum</option>
+            <option value="never">Geri dönüşüm yapmıyorum</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tek kullanımlık ürün kullanımı</label>
+        <div class="select-wrap">
+          <select class="form-select" id="singleUse">
+            <option value="low">Az — bez çanta, kendi kupam var</option>
+            <option value="mid" selected>Orta — arada bir kullanıyorum</option>
+            <option value="high">Fazla — plastik poşet, bardak sık kullanıyorum</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-actions">
+    <button class="btn-calculate" onclick="calculateStd()">📊 Karbon Hesapla</button>
+  </div>
+</div>
+
+<!-- ═══ EDUCATION RESULT ═══ -->
+<div class="section-wrap" id="eduResultSection">
+  <div class="calc-header">
+    <div class="calc-badge">🌱 Sonucun Hazır!</div>
+  </div>
+
+  <div class="edu-result-hero">
+    <div class="result-label-badge" id="eduResultLabel">Orta</div>
+    <div class="result-approx">Tahmini yıllık karbon ayak izin</div>
+    <div class="result-ton-big" id="eduResultTon">—</div>
+    <div class="result-unit">kg CO₂e / yıl</div>
+    <p class="result-desc" id="eduResultDesc">—</p>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-title">Kategori Bazlı Dağılım</div>
+    <div class="bar-chart" id="eduChart"></div>
+  </div>
+
+  <div class="tree-section" id="eduTreeSection">
+    <div class="tree-icon-col">
+      <div class="tree-icons-row" id="eduTreeIcons">🌳</div>
+    </div>
+    <div class="tree-text">
+      <h4>Ağaç Eşdeğeri</h4>
+      <p id="eduTreeText">
+        Bu etkiyi dengelemek için yaklaşık
+        <strong id="eduTreeNum" style="color:var(--green-600);font-size:1.15rem">—</strong> ağaç gerekir.
+      </p>
+      <p class="tree-sub" id="eduTreeSub"></p>
+    </div>
+  </div>
+
+  <div class="suggestions-section">
+    <div class="suggestions-title">💡 Senin İçin Öneriler</div>
+    <div id="eduSuggestions"></div>
+  </div>
+
+  <div class="retry-center">
+    <button class="btn-retry" onclick="retry()">🔄 Tekrar Hesapla</button>
+  </div>
+</div>
+
+<!-- ═══ STANDARD RESULT ═══ -->
+<div class="section-wrap" id="stdResultSection">
+  <div class="calc-header">
+    <div class="calc-badge">📊 Hesaplama Tamamlandı</div>
+  </div>
+
+  <div class="std-result-total">
+    <div class="total-icon">🌍</div>
+    <div>
+      <div class="total-label">Tahmini Yıllık Karbon Ayak İziniz</div>
+      <div class="total-value" id="stdResultTon">—</div>
+      <div class="total-unit">kg CO₂e / yıl</div>
+    </div>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-title">Kategori Bazlı Dağılım</div>
+    <div class="bar-chart" id="stdChart"></div>
+  </div>
+
+  <div class="tree-section">
+    <div class="tree-icon">🌳</div>
+    <div class="tree-text">
+      <h4>Ağaç Eşdeğeri</h4>
+      <p>Bu etkiyi dengelemek için yaklaşık <span id="stdTreeNum" style="color:var(--green-600);font-size:1.3rem">—</span> ağaç gerekir.</p>
+    </div>
+  </div>
+
+  <div class="suggestions-section">
+    <div class="suggestions-title">💡 Size Özel Azaltım Önerileri</div>
+    <div id="stdSuggestions"></div>
+  </div>
+
+  <div class="retry-center">
+    <button class="btn-retry" onclick="retry()">🔄 Tekrar Hesapla</button>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo-area">
+        <div class="logo-leaf"></div>
+        <div class="logo-text" style="color:rgba(255,255,255,.9)">
+          İzimiz
+          <span style="color:rgba(255,255,255,.5)">Karbon Ayak İzi Hesaplayıcı</span>
+        </div>
+      </div>
+      <p class="footer-desc">Farkındalık oluşturmak ve bireysel iklim etkisini anlamlandırmak için geliştirilmiş ücretsiz bir araçtır. Tüm hesaplamalar tahminidir ve farkındalık amaçlıdır.</p>
+      <div class="footer-badge">🔒 Hiçbir veriniz saklanmaz</div>
+      <div class="footer-institution">🏛 Kurum / Belediye Logosu</div>
+    </div>
+    <div class="footer-col">
+      <h5>Hakkında</h5>
+      <p>Bu araç, karbon ayak izi farkındalığı oluşturmak amacıyla geliştirilmiştir.</p>
+      <p style="margin-top:10px">Hesaplamalar IPCC ve Türkiye enerji verileri temel alınarak oluşturulmuş tahmini katsayılara dayanmaktadır.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Gizlilik</h5>
+      <ul>
+        <li>Girdiğiniz veriler saklanmaz</li>
+        <li>Hesaplama tamamen tarayıcınızda yapılır</li>
+        <li>Sunucuya hiçbir veri gönderilmez</li>
+        <li>KVKK kapsamında kişisel veri işlenmez</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 İzimiz — Karbon Ayak İzi Hesaplayıcı</span>
+    <span>Sonuçlar tahmindir · Farkındalık amaçlıdır</span>
+  </div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// MERKEZI EMİSYON FAKTÖRLERİ KONFİGÜRASYONU
+// Tüm katsayılar burada tanımlıdır; hesaplama fonksiyonları
+// buradan okur. Faktörleri güncellemek için yalnızca bu bölümü değiştir.
+// ════════════════════════════════════════════════════════════════════
+
+const EMISSION_CONFIG = {
+
+  // ── ELEKTRİK ──────────────────────────────────────────────────────
+  electricity: {
+    // Kaynak: T.C. Enerji Bakanlığı ETKB-EVÇED 2023
+    // Dağıtım hattından bağlı tüketim noktası emisyon faktörü
+    // Birim: kgCO2e / kWh
+    gridFactor: 0.469,
+
+    // Aylık tahmini tüketim seçenekleri (kWh/ay)
+    // Hanehalkı ortalaması baz alınmıştır
+    estimatedUsage: {
+      very_low: 75,   // Küçük/tasarruflu ev (1-2 kişi)
+      low:      150,  // Orta-küçük, dikkatli kullanım
+      mid:      275,  // Tipik Türkiye hanesi
+      high:     475,  // Büyük ev veya çok cihaz
+      very_high: 700, // Klima/ısıtma yoğun kullanım
+    },
+  },
+
+  // ── ULAŞIM ────────────────────────────────────────────────────────
+  transport: {
+    // Kaynak: GreenMetric Appendix 3 — www.carbonfootprint.com
+    // Araba: 0.02 t CO2 / 100 km  →  0.20 kg CO2e / km (benzinli ortalama)
+    carPerKm: 0.20,
+
+    // Otobüs (kişi başı yolcu-km): 0.01 t / 100 km  →  0.10 kg CO2e / km
+    // Kaynak: GreenMetric Appendix 3
+    busPerKm: 0.10,
+
+    // Haftalık araç km seçenekleri
+    weeklyCarKm: {
+      "0":   0,    // Araç kullanmıyor
+      "50":  50,   // Az, haftada 1-2 kez
+      "150": 150,  // Orta, her gün kısa
+      "300": 300,  // Fazla, her gün uzun
+      "500": 500,  // Çok fazla
+    },
+
+    // Toplu taşıma yıllık tahmini katkısı (kgCO2e/yıl, kişi başı)
+    // Araç yerine kullanım artışı karbonu azaltır; bu değerler
+    // dolaylı ulaşım emisyonu tahminidir
+    publicTransportAnnual: {
+      never:     0,    // Hiç kullanmıyor
+      sometimes: 90,   // Haftada 1-2 gün
+      often:     220,  // Haftada 3-5 gün
+      always:    420,  // Her gün temel araç
+    },
+  },
+
+  // ── BESLENME ──────────────────────────────────────────────────────
+  food: {
+    // Yıllık tahmini gıda kaynaklı emisyon (kgCO2e/yıl, kişi başı)
+    // Kaynak: IPCC AR6, Poore & Nemecek 2018, Our World in Data
+    // Türkiye porsiyon büyüklüğüne göre adapte edilmiştir
+
+    meatFrequency: {
+      vegan:       1_500, // Et veya süt ürünü yok
+      vegetarian:  1_750, // Et yok; yumurta/süt var
+      low:         2_200, // Haftada 1-2 gün et
+      mid:         2_800, // Haftada 3-5 gün et
+      high:        3_300, // Her gün et
+    },
+
+    // Süt/yumurta yoğunluğuna göre yıllık düzeltme (kgCO2e)
+    dairyAdjustment: {
+      low:  -150,  // Az süt, peynir, yumurta
+      mid:    0,   // Standart tüketim (referans)
+      high: +200,  // Yoğun süt ürünleri
+    },
+  },
+
+  // ── ATIK / YAŞAM ALIŞKANLIKLARI ───────────────────────────────────
+  waste: {
+    // Geri dönüşüm alışkanlığının yıllık emisyon etkisi (kgCO2e/yıl)
+    // Kaynak: EEA, IPCC Atık Sektörü Kılavuzu
+    recyclingHabit: {
+      always:    80,  // Her zaman ayırıyor
+      sometimes: 210, // Bazen ayırıyor
+      never:     420, // Hiç ayırmıyor
+    },
+
+    // Tek kullanımlık ürün yoğunluğu (kgCO2e/yıl)
+    // Plastik torba, bardak, ambalaj vb.
+    singleUse: {
+      low:  55,  // Bez çanta, kendi kupası var
+      mid:  160, // Arada bir kullanıyor
+      high: 310, // Sık plastik/ambalaj kullanımı
+    },
+  },
+
+  // ── EĞİTİM MODU PUAN SİSTEMİ ──────────────────────────────────────
+  // Her cevap seçeneği → tahmini yıllık kgCO2e karşılığı
+  // Katsayılar yukarıdaki standart değerlerle tutarlı biçimde
+  // basitleştirilmiştir; teknik veri yerine davranış yansıtır.
+  education: {
+    transport: {
+      walk: 0,     // Sıfır emisyon
+      bike: 0,     // Sıfır emisyon
+      bus:  350,   // Orta mesafe, okul servisi benzeri
+      car:  1_200, // Günlük araç kullanımı, IPCC katsayısı baz
+    },
+    electricity: {
+      low:  250,   // Tasarruflu, az cihaz
+      mid:  1_000, // Tipik hane payı
+      high: 1_800, // Yoğun cihaz kullanımı
+    },
+    meatFrequency: {
+      none:  250,  // Vejetaryen/vegan yaklaşımı
+      few:   1_000,// Haftada 1-2 gün et
+      often: 1_800,// Haftada 3-5 gün
+      daily: 2_600,// Her gün et
+    },
+    wastedEnergy: {
+      never:    0,   // Hiç bırakmıyor
+      sometimes: 160,// Bazen bırakıyor
+      often:    380, // Sık bırakıyor
+    },
+    recycling: {
+      yes:       65, // Her zaman yapıyor
+      sometimes: 210,// Bazen yapıyor
+      no:        420,// Hiç yapmıyor
+    },
+    water: {
+      yes:       60, // Dikkatli kullanıyor
+      sometimes: 160,// Bazen dikkat ediyor
+      no:        290,// Dikkat etmiyor
+    },
+  },
+
+  // ── AĞAÇ EŞDEĞERİ ─────────────────────────────────────────────────
+  // Bir ağacın yıllık ortalama CO2 yutumu (kgCO2/yıl)
+  // Kaynak: IPCC, ortalama ılıman iklim geniş yapraklı ağaç
+  treeCO2PerYear: 21,
+
+  // ── EĞİTİM MODU ETİKET EŞİKLERİ (kgCO2e/yıl) ────────────────────
+  educationThresholds: {
+    low:  2_100, // Bu değerin altı → Düşük Etki
+    mid:  4_200, // Bu değerin altı → Orta Etki (üstü → Yüksek Etki)
+  },
+};
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentMode = null;
+const eduAnswers = {};
+const EDU_TOTAL = 6;
+
+// ════════════════════════════════════════════
+// HEADER SCROLL
+// ════════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  document.getElementById('siteHeader').classList.toggle('scrolled', window.scrollY > 30);
+});
+
+// ════════════════════════════════════════════
+// INFO TABS
+// ════════════════════════════════════════════
+// ════════════════════════════════════════════
+// YAPRAK PARTİKEL SİSTEMİ
+// ════════════════════════════════════════════
+(function initLeaves() {
+  const EMOJIS  = ['🍃', '🌿', '🍀', '🌱'];
+  const COUNT   = 12;
+  const leaves  = [];
+
+  function createLeaf() {
+    const el = document.createElement('span');
+    el.className = 'leaf';
+    el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    el.style.left     = (Math.random() * 100) + 'vw';
+    el.style.fontSize = (.7 + Math.random() * .8) + 'rem';
+    el.style.opacity  = 0;
+    const dur  = 10 + Math.random() * 14; // 10-24s
+    const del  = Math.random() * -20;     // negative = already mid-fall
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay   = del + 's';
+    document.body.appendChild(el);
+    return el;
+  }
+  for (let i = 0; i < COUNT; i++) createLeaf();
+})();
+
+// ════════════════════════════════════════════
+// FLIP CARD CAROUSEL
+// ════════════════════════════════════════════
+let fcCurrent = 0;
+let fcDragX   = null;
+
+function fcInit() {
+  const slides = document.querySelectorAll('.flipcard-slide');
+  const dotsEl = document.getElementById('fcDots');
+  if (!dotsEl) return;
+  dotsEl.innerHTML = '';
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.className = 'fc-dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => fcGoTo(i);
+    dotsEl.appendChild(d);
+  });
+  fcRender();
+}
+
+function fcRender() {
+  const slides = document.querySelectorAll('.flipcard-slide');
+  slides.forEach((s, i) => {
+    s.classList.remove('fc-prev', 'fc-active', 'fc-next');
+    if      (i < fcCurrent)  s.classList.add('fc-prev');
+    else if (i === fcCurrent) s.classList.add('fc-active');
+    else                     s.classList.add('fc-next');
+  });
+  document.querySelectorAll('.fc-dot').forEach((d, i) =>
+    d.classList.toggle('active', i === fcCurrent)
+  );
+}
+
+function fcMove(dir) {
+  const total = document.querySelectorAll('.flipcard-slide').length;
+  fcCurrent = (fcCurrent + dir + total) % total;
+  fcRender();
+}
+
+function fcGoTo(idx) {
+  fcCurrent = idx;
+  fcRender();
+}
+
+function flipCard(el) {
+  el.classList.toggle('flipped');
+}
+
+// Swipe / drag support
+function fcDragStart(e) {
+  fcDragX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+  const up = e.type === 'touchstart' ? 'touchend' : 'mouseup';
+  document.addEventListener(up, fcDragEnd, { once: true });
+}
+function fcDragEnd(e) {
+  if (fcDragX === null) return;
+  const endX = e.type === 'touchend' ? e.changedTouches[0].clientX : e.clientX;
+  const diff = fcDragX - endX;
+  if (Math.abs(diff) > 40) fcMove(diff > 0 ? 1 : -1);
+  fcDragX = null;
+}
+
+document.addEventListener('DOMContentLoaded', fcInit);
+
+// ════════════════════════════════════════════
+// MODE SELECTION
+// ════════════════════════════════════════════
+function selectMode(mode) {
+  currentMode = mode;
+  document.getElementById('modeEdu').classList.toggle('selected', mode === 'edu');
+  document.getElementById('modeStd').classList.toggle('selected', mode === 'std');
+  document.getElementById('btnStart').disabled = false;
+}
+
+// ════════════════════════════════════════════
+// START
+// ════════════════════════════════════════════
+function startCalculator() {
+  const sectionId = currentMode === 'edu' ? 'eduCalcSection' : 'stdCalcSection';
+  showSection(sectionId);
+}
+
+function showSection(id) {
+  ['eduCalcSection','stdCalcSection','eduResultSection','stdResultSection'].forEach(s => {
+    const el = document.getElementById(s);
+    el.style.display = 'none';
+    el.classList.remove('visible','animated');
+  });
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.classList.add('visible');
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => el.classList.add('animated'), 50);
+}
+
+// ════════════════════════════════════════════
+// EDU MODE
+// ════════════════════════════════════════════
+function setEduAnswer(q, val, el) {
+  el.closest('.edu-options').querySelectorAll('.edu-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  eduAnswers[q] = val;
+  updateEduProgress();
+  updateLiveCounter();
+}
+
+/** Cevaplanan sorulardan anlık toplam üretir (varsayılan 0, cevapsız sorular atlanır) */
+function computeCurrentTotal() {
+  const a = eduAnswers;
+  const trans  = a[1] ? calcEduTransport(a[1])     : 0;
+  const elec   = a[2] ? calcEduElectricity(a[2])   : 0;
+  const food   = a[3] ? calcEduFood(a[3])           : 0;
+  const energy = a[4] ? calcEduWastedEnergy(a[4])   : 0;
+  const recyc  = a[5] ? calcEduRecycling(a[5])      : 0;
+  const water  = a[6] ? calcEduWater(a[6])          : 0;
+  return trans + elec + food + energy + recyc + water;
+}
+
+/** Canlı sayacı günceller — bar rengi eşiğe göre değişir */
+function updateLiveCounter() {
+  const total   = computeCurrentTotal();
+  const MAX     = 8_800; // tüm sorular yüksek seçildiğinde çıkabilecek maks
+  const pct     = Math.min(Math.round((total / MAX) * 100), 100);
+  const { low: lowTh, mid: midTh } = EMISSION_CONFIG.educationThresholds;
+
+  const barEl = document.getElementById('lcBarFill');
+  const valEl = document.getElementById('lcValue');
+  if (!barEl || !valEl) return;
+
+  barEl.style.width = pct + '%';
+  // Renk: yeşil → sarı → kırmızı
+  if (total < lowTh) {
+    barEl.style.background = 'linear-gradient(90deg, var(--green-400), var(--green-600))';
+    valEl.style.color = 'var(--green-700)';
+  } else if (total < midTh) {
+    barEl.style.background = 'linear-gradient(90deg, #f5c842, #e8813a)';
+    valEl.style.color = '#7A5A00';
+  } else {
+    barEl.style.background = 'linear-gradient(90deg, #e8813a, var(--red-soft))';
+    valEl.style.color = '#8B2020';
+  }
+  valEl.textContent = total.toLocaleString('tr-TR');
+}
+
+function updateEduProgress() {
+  const answered = Object.keys(eduAnswers).length;
+  const pct = Math.round((answered / EDU_TOTAL) * 100);
+  document.getElementById('eduProgressFill').style.width = pct + '%';
+  document.getElementById('eduProgressPct').textContent = pct + '%';
+  document.getElementById('eduProgressLabel').textContent = `${answered} / ${EDU_TOTAL} Soru Yanıtlandı`;
+}
+
+// ════════════════════════════════════════════
+// EĞİTİM MODU HESAPLAMA FONKSİYONLARI
+// ════════════════════════════════════════════
+
+/**
+ * Eğitim modu: cevap → EMISSION_CONFIG.education lookup → kgCO2e/yıl
+ * Her kategori bağımsız hesaplanır, ardından toplanır.
+ */
+function calcEduTransport(answer) {
+  return EMISSION_CONFIG.education.transport[answer]
+      ?? EMISSION_CONFIG.education.transport.bus;
+}
+function calcEduElectricity(answer) {
+  return EMISSION_CONFIG.education.electricity[answer]
+      ?? EMISSION_CONFIG.education.electricity.mid;
+}
+function calcEduFood(answer) {
+  return EMISSION_CONFIG.education.meatFrequency[answer]
+      ?? EMISSION_CONFIG.education.meatFrequency.few;
+}
+function calcEduWastedEnergy(answer) {
+  return EMISSION_CONFIG.education.wastedEnergy[answer]
+      ?? EMISSION_CONFIG.education.wastedEnergy.sometimes;
+}
+function calcEduRecycling(answer) {
+  return EMISSION_CONFIG.education.recycling[answer]
+      ?? EMISSION_CONFIG.education.recycling.sometimes;
+}
+function calcEduWater(answer) {
+  return EMISSION_CONFIG.education.water[answer]
+      ?? EMISSION_CONFIG.education.water.sometimes;
+}
+
+function calculateEdu() {
+  const a = eduAnswers;
+
+  const trans  = calcEduTransport(a[1]);
+  const elec   = calcEduElectricity(a[2]);
+  const food   = calcEduFood(a[3]);
+  const energy = calcEduWastedEnergy(a[4]);
+  const recyc  = calcEduRecycling(a[5]);
+  const water  = calcEduWater(a[6]);
+  const waste  = energy + recyc + water;
+  const total  = trans + elec + food + waste;
+
+  const { low: lowThresh, mid: midThresh } = EMISSION_CONFIG.educationThresholds;
+  let label, labelClass, desc;
+  if (total < lowThresh) {
+    label = '🌱 Düşük Etki'; labelClass = 'label-low';
+    desc = 'Harika! Karbon ayak izin ortalamanın altında. Küçük adımlarla büyük fark yaratıyorsun!';
+  } else if (total < midThresh) {
+    label = '🌤 Orta Etki'; labelClass = 'label-mid';
+    desc = 'Fena değil! Bazı alışkanlıklarını değiştirerek karbon izini daha da azaltabilirsin.';
+  } else {
+    label = '🔥 Yüksek Etki'; labelClass = 'label-high';
+    desc = 'İklime etkini azaltmak için harekete geçebilirsin! Her küçük adım önemli.';
+  }
+
+  const labelEl = document.getElementById('eduResultLabel');
+  labelEl.textContent = label;
+  labelEl.className = 'result-label-badge ' + labelClass;
+  document.getElementById('eduResultTon').textContent = total.toLocaleString('tr-TR');
+  document.getElementById('eduResultDesc').textContent = desc;
+
+  // Ağaç eşdeğeri: her ağaç yılda 21 kgCO2 yutar (IPCC)
+  const trees = Math.round(total / EMISSION_CONFIG.treeCO2PerYear);
+  renderEduTree(trees, total);
+
+  renderBarChart('eduChart', [
+    { name: 'Ulaşım',   val: trans, cls: 'bar-1' },
+    { name: 'Elektrik', val: elec,  cls: 'bar-0' },
+    { name: 'Beslenme', val: food,  cls: 'bar-2' },
+    { name: 'Atık/Su',  val: waste, cls: 'bar-3' },
+  ]);
+
+  renderSuggestions('eduSuggestions', buildEduSuggestions(a, trans, elec, food, waste));
+  showSection('eduResultSection');
+}
+
+/**
+ * Eğitim modu önerileri: cevap anahtarlarına ve hesaplanan
+ * kategori ağırlıklarına göre kural tabanlı seçilir.
+ */
+function buildEduSuggestions(a, trans, elec, food, waste) {
+  const suggs = [];
+
+  // Ulaşım
+  if (a[1] === 'car')
+    suggs.push({ icon: '🚌', text: '<strong>Okula otobüsle ya da yürüyerek gitmeyi dene!</strong> Araç kullanımı karbon ayak izinin büyük bir bölümünü oluşturur.' });
+  if (a[1] === 'bus')
+    suggs.push({ icon: '🚲', text: '<strong>Bisiklet veya yürüyüş sıfır karbondur!</strong> Mesafe uygunsa bu seçenekleri değerlendirmeyi düşünebilirsin.' });
+
+  // Elektrik
+  if (a[2] === 'high')
+    suggs.push({ icon: '💡', text: '<strong>Kullanmadığın cihazları kapatmayı alışkanlık haline getir.</strong> Türkiye şebekesinde 1 kWh tasarruf yaklaşık 0,47 kg CO₂ azaltır.' });
+
+  // Beslenme
+  if (a[3] === 'daily' || a[3] === 'often')
+    suggs.push({ icon: '🥗', text: '<strong>Haftada 1-2 gün etsiz yemek</strong> karbon izini yüzlerce kg azaltabilir. Mercimek, nohut ve sebzeler harika alternatifler!' });
+
+  // Enerji israfı
+  if (a[4] === 'often')
+    suggs.push({ icon: '🔌', text: '<strong>Odadan çıkarken ışıkları ve cihazları kapat.</strong> Küçük bir alışkanlık, yılda büyük tasarruf!' });
+
+  // Geri dönüşüm
+  if (a[5] === 'no')
+    suggs.push({ icon: '♻️', text: '<strong>Geri dönüşüm yapmak çok kolay!</strong> Kağıt, cam ve plastikleri ayrı kutuya atmayı dene.' });
+
+  // Su
+  if (a[6] === 'no')
+    suggs.push({ icon: '💧', text: '<strong>Duşu kısa tut, musluk kullanmadığında kapat.</strong> Su tasarrufu hem çevreye hem aile bütçesine iyi gelir.' });
+
+  // En yüksek kategoriye ek öneri
+  const cats = { trans, elec, food, waste };
+  const topCat = Object.entries(cats).sort((a,b) => b[1]-a[1])[0][0];
+  if (topCat === 'food' && suggs.length < 3)
+    suggs.push({ icon: '🌿', text: '<strong>Beslenme en büyük etkiyi yaratan kategorin.</strong> Yerel ve mevsimsel ürünler tercih etmek de karbon izini azaltır.' });
+
+  if (suggs.length === 0)
+    suggs.push({ icon: '⭐', text: '<strong>Harika alışkanlıklara sahipsin!</strong> Bu davranışlarını sürdür ve çevrendeki kişilere örnek ol.' });
+
+  return suggs.slice(0, 4);
+}
+
+// ════════════════════════════════════════════
+// STANDARD MODE
+// ════════════════════════════════════════════
+// ════════════════════════════════════════════
+// AĞAÇ EŞDEĞERİ RENDERER
+// ════════════════════════════════════════════
+
+/**
+ * Eğitim modu ağaç eşdeğeri gösterimi.
+ * Toplam karbon değerine göre dinamik ikon sayısı,
+ * bağlamsal açıklama metni ve yardımcı alt bilgi üretir.
+ *
+ * Gösterim skalası: görselde max 20 ağaç ikonu (okunabilirlik için),
+ * metinde gerçek sayı kullanılır.
+ */
+function renderEduTree(trees, totalKg) {
+  document.getElementById('eduTreeNum').textContent = trees.toLocaleString('tr-TR');
+
+  // İkon satırı: max 20 🌳 simgesi göster
+  const iconCount = Math.min(trees, 20);
+  const hasMore   = trees > 20;
+  const icons     = '🌳'.repeat(iconCount) + (hasMore ? ' …' : '');
+  document.getElementById('eduTreeIcons').textContent = icons;
+
+  // Bağlamsal açıklama: boyuta göre seçilir
+  let sub;
+  if (trees <= 10) {
+    sub = `Küçük bir bahçe bile bunu karşılayabilir! 🌱`;
+  } else if (trees <= 30) {
+    sub = `Yaklaşık küçük bir park büyüklüğünde ağaçlık alan gerekiyor.`;
+  } else if (trees <= 80) {
+    sub = `Küçük bir orman parçasına eşdeğer bir yutum kapasitesi.`;
+  } else if (trees <= 150) {
+    sub = `Bu etkiyi dengelemek büyük bir orman alanı gerektiriyor.`;
+  } else {
+    sub = `Çok büyük bir orman bile bu etkiyi dengelemekte zorlanır!`;
+  }
+  document.getElementById('eduTreeSub').textContent = sub;
+}
+
+// Standart mod ağaç sayısı: aynı formülle, ayrı DOM elementine yazar
+function renderStdTree(trees) {
+  document.getElementById('stdTreeNum').textContent = trees.toLocaleString('tr-TR');
+}
+
+// ════════════════════════════════════════════
+// STANDART MOD YARDIMCI & HESAPLAMA FONKSİYONLARI
+// ════════════════════════════════════════════
+
+function toggleElecInput() {
+  const know = document.getElementById('elecKnow').value;
+  document.getElementById('elecKwhGroup').style.display = know === 'yes' ? 'block' : 'none';
+  document.getElementById('elecEstGroup').style.display = know === 'yes' ? 'none' : 'block';
+}
+
+function toggleCat(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+/**
+ * Elektrik kategorisi hesaplama
+ * Formül: (aylık_kWh / kişi_sayısı) × 12 ay × gridFactor
+ * gridFactor: ETKB 2023 dağıtım hattı tüketim noktası emisyon faktörü
+ * Kaynak: 0.469 kgCO2e/kWh
+ * @returns {number} kgCO2e/yıl (kişi başı)
+ */
+function calcStdElectricity() {
+  const { gridFactor, estimatedUsage } = EMISSION_CONFIG.electricity;
+
+  const know = document.getElementById('elecKnow').value;
+  let monthlyKwh;
+  if (know === 'yes') {
+    monthlyKwh = parseFloat(document.getElementById('elecKwh').value) || estimatedUsage.mid;
+  } else {
+    monthlyKwh = estimatedUsage[document.getElementById('elecEst').value] ?? estimatedUsage.mid;
+  }
+
+  const household = parseInt(document.getElementById('household').value) || 3;
+  return (monthlyKwh / household) * 12 * gridFactor; // kgCO2e/yıl, kişi başı
+}
+
+/**
+ * Ulaşım kategorisi hesaplama
+ * Araba: haftaKm × 52 hafta × carPerKm (GreenMetric: 0.20 kg CO2e/km)
+ * Toplu taşıma: yıllık sabit tahmini eklenti
+ * @returns {number} kgCO2e/yıl
+ */
+function calcStdTransport() {
+  const { carPerKm, weeklyCarKm, publicTransportAnnual } = EMISSION_CONFIG.transport;
+
+  const carKmKey = document.getElementById('carUse').value;
+  const weeklyKm = weeklyCarKm[carKmKey] ?? 0;
+  const carAnnual = weeklyKm * 52 * carPerKm;
+
+  const ptKey = document.getElementById('publicTransport').value;
+  const ptAnnual = publicTransportAnnual[ptKey] ?? 0;
+
+  return carAnnual + ptAnnual;
+}
+
+/**
+ * Beslenme kategorisi hesaplama
+ * Et sıklığı temel değer + süt/yumurta yoğunluğu düzeltmesi
+ * Kaynak: IPCC AR6, Poore & Nemecek 2018
+ * @returns {number} kgCO2e/yıl
+ */
+function calcStdFood() {
+  const { meatFrequency, dairyAdjustment } = EMISSION_CONFIG.food;
+
+  const meatKey = document.getElementById('meatFreq').value;
+  const dairyKey = document.getElementById('dairyUse').value;
+
+  return (meatFrequency[meatKey] ?? meatFrequency.mid)
+       + (dairyAdjustment[dairyKey] ?? 0);
+}
+
+/**
+ * Atık kategorisi hesaplama
+ * Geri dönüşüm alışkanlığı + tek kullanımlık ürün katkısı
+ * Kaynak: EEA Atık Sektörü verileri
+ * @returns {number} kgCO2e/yıl
+ */
+function calcStdWaste() {
+  const { recyclingHabit, singleUse } = EMISSION_CONFIG.waste;
+
+  const recycKey = document.getElementById('recycling').value;
+  const suKey    = document.getElementById('singleUse').value;
+
+  return (recyclingHabit[recycKey] ?? recyclingHabit.sometimes)
+       + (singleUse[suKey] ?? singleUse.mid);
+}
+
+/** Standart mod ana hesaplama: dört kategori fonksiyonu toplanır. */
+function calculateStd() {
+  const elec      = calcStdElectricity();
+  const transport = calcStdTransport();
+  const food      = calcStdFood();
+  const waste     = calcStdWaste();
+  const total     = Math.round(elec + transport + food + waste);
+
+  document.getElementById('stdResultTon').textContent = total.toLocaleString('tr-TR');
+
+  const trees = Math.round(total / EMISSION_CONFIG.treeCO2PerYear);
+  renderStdTree(trees);
+
+  renderBarChart('stdChart', [
+    { name: 'Elektrik', val: Math.round(elec),      cls: 'bar-0' },
+    { name: 'Ulaşım',   val: Math.round(transport), cls: 'bar-1' },
+    { name: 'Beslenme', val: Math.round(food),       cls: 'bar-2' },
+    { name: 'Atık',     val: Math.round(waste),      cls: 'bar-3' },
+  ]);
+
+  const cats = { elec, trans: transport, food, waste };
+  renderSuggestions('stdSuggestions', buildStdSuggestions(cats, total));
+  showSection('stdResultSection');
+}
+
+/**
+ * Standart mod öneriler: en yüksek kategorilere hedefli,
+ * toplu ortak önerilerle desteklenir.
+ */
+function buildStdSuggestions(cats, total) {
+  const suggs = [];
+  const sorted = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+  const topCat = sorted[0][0];
+
+  // Ulaşım yüksekse
+  if (topCat === 'trans' || cats.trans > 1_500)
+    suggs.push({
+      icon: '🚌',
+      text: '<strong>Ulaşım en yüksek katkı kategoriniz.</strong> Mümkün olduğunda toplu taşıma, bisiklet veya yürüyüşü tercih edin. Araç paylaşımı ve uzaktan çalışma günleri de önemli azaltım sağlar.',
+    });
+
+  // Elektrik yüksekse
+  if (topCat === 'elec' || cats.elec > 800)
+    suggs.push({
+      icon: '⚡',
+      text: '<strong>Elektrik tüketiminiz önemli bir kaynak.</strong> LED aydınlatmaya geçin, cihazları bekleme modunda bırakmak yerine tamamen kapatın, klima filtrelerini düzenli temizleyin. Türkiye şebekesinde 100 kWh tasarruf ≈ 47 kg CO₂ azaltım demektir.',
+    });
+
+  // Beslenme yüksekse
+  if (topCat === 'food' || cats.food > 2_000)
+    suggs.push({
+      icon: '🥦',
+      text: '<strong>Beslenme alışkanlıkları önemli bir katkı sağlıyor.</strong> Haftada 2-3 gün etsiz tabak deneyin. Baklagiller, mevsim sebzeleri ve yerel ürünler hem sağlıklı hem de düşük karbonludur.',
+    });
+
+  // Atık yüksekse
+  if (cats.waste > 400)
+    suggs.push({
+      icon: '♻️',
+      text: '<strong>Geri dönüşüm alışkanlığınızı güçlendirin.</strong> Kağıt, cam, metal ve plastiği ayırmak atık kaynaklı emisyonları yarıya indirebilir.',
+    });
+
+  // Evrensel öneriler
+  suggs.push({
+    icon: '🌱',
+    text: '<strong>Küçük alışkanlıklar büyük etki yaratır.</strong> Bez çanta, yeniden kullanılabilir bardak ve kısa duş yılda yüzlerce kg CO₂ azaltabilir.',
+  });
+
+  return suggs.slice(0, 5);
+}
+
+// ════════════════════════════════════════════
+// CHART RENDERER
+// ════════════════════════════════════════════
+function renderBarChart(containerId, data) {
+  const container = document.getElementById(containerId);
+  const max = Math.max(...data.map(d => d.val), 1);
+  container.innerHTML = data.map((d, i) => `
+    <div class="bar-row">
+      <div class="bar-name">${d.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill ${d.cls}" data-target="${Math.round((d.val/max)*100)}" style="width:0%">
+          ${d.val > 50 ? d.val.toLocaleString('tr-TR') + ' kg' : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  // Animate bars
+  setTimeout(() => {
+    container.querySelectorAll('.bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.target + '%';
+    });
+  }, 200);
+}
+
+// ════════════════════════════════════════════
+// SUGGESTIONS RENDERER
+// ════════════════════════════════════════════
+function renderSuggestions(containerId, items) {
+  document.getElementById(containerId).innerHTML = items.map(s => `
+    <div class="suggestion-item">
+      <div class="suggestion-dot">${s.icon}</div>
+      <div class="suggestion-text">${s.text}</div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════
+// RETRY
+// ════════════════════════════════════════════
+function retry() {
+  // Reset edu answers
+  Object.keys(eduAnswers).forEach(k => delete eduAnswers[k]);
+  document.querySelectorAll('.edu-option').forEach(o => o.classList.remove('selected'));
+  updateEduProgress();
+  // Reset mode
+  currentMode = null;
+  document.getElementById('modeEdu').classList.remove('selected');
+  document.getElementById('modeStd').classList.remove('selected');
+  document.getElementById('btnStart').disabled = true;
+  // Hide all sections
+  ['eduCalcSection','stdCalcSection','eduResultSection','stdResultSection'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.display = 'none';
+    el.classList.remove('visible','animated');
+  });
+  // Scroll to top
+  document.getElementById('hero').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+<!-- Service Worker Registration -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
